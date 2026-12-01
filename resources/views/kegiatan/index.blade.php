@@ -37,8 +37,8 @@
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $event->judul }}</td>
                                 <td>{{ $event->category?->nama ?? '-' }}</td>
-                                <td>{{ $event->tanggal }}</td>
-                                <td>{{ $event->waktu_mulai ?? '-' }}</td>
+                                <td>{{ $event->tanggal?->translatedFormat('d M Y') }}</td>
+                                <td>{{ $event->waktu_mulai ? substr($event->waktu_mulai, 0, 5) : '-' }}</td>
                                 <td>{{ $event->lokasi ?? '-' }}</td>
                                 <td>
                                     <div class="d-flex gap-2">

@@ -10,8 +10,7 @@ class Registration extends Model
 {
     public $timestamps = false;
 
-    //baru
-    protected $fillable = ['user_id', 'event_id', 'tanggal_daftar', 'status'];
+    protected $fillable = ['user_id', 'event_id', 'tanggal_daftar'];
 
     protected function casts(): array
     {

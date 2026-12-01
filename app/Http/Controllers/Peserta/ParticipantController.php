@@ -15,54 +15,62 @@ class ParticipantController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
-        $participants = User::mahasiswa()
+        $participants = User::query()
             ->withCount('registrations')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('name', 'like', "%{$q}%")
                       ->orWhere('nim', 'like', "%{$q}%")
-                      ->orWhere('prodi', 'like', "%{$q}%");
+                      ->orWhere('prodi', 'like', "%{$q}%")
+                      ->orWhere('email', 'like', "%{$q}%");
                 });
             })
+            ->orderBy('role', 'asc') // admin dulu ('admin' < 'mahasiswa')
             ->orderBy('name')
             ->paginate(10)
-            ->withQueryString(); // supaya ?q= tidak hilang saat pindah halaman
+            ->withQueryString();
 
         return view('peserta.index', compact('participants', 'q'));
     }
 
     public function create()
     {
-        return view('peserta.create');
+        $prodis = ['Informatika', 'Sistem Informasi', 'Teknologi Informasi', 'Ilmu Komputer'];
+        return view('peserta.create', compact('prodis'));
     }
 
     public function store(ParticipantRequest $request): RedirectResponse
     {
-        // Data sudah lolos validasi. Role dipaksa mahasiswa (tidak dari form).
-        $participant = User::create($request->validated() + ['role' => 'mahasiswa']);
+        $validated = $request->validated();
+        $participant = User::create($validated);
 
         return redirect()->route('participants.index')
-            ->with('success', "Peserta {$participant->name} berhasil ditambahkan.");
+            ->with('success', "Akun {$participant->name} ({$participant->role}) berhasil ditambahkan.");
     }
 
     public function show(string $id)
     {
-        $participant = $this->findParticipant($id)->load('registrations.event');
+        $participant = User::findOrFail($id)->load('registrations.event');
 
         return view('peserta.show', compact('participant'));
     }
 
     public function edit(string $id)
     {
-        $participant = $this->findParticipant($id);
+        $participant = User::findOrFail($id);
+        abort_if($participant->isSuperadmin() && !auth()->user()?->isSuperadmin(), 403, 'Akun superadmin tidak dapat diubah oleh admin.');
 
-        return view('peserta.edit', compact('participant'));
+        $prodis = ['Informatika', 'Sistem Informasi', 'Teknologi Informasi', 'Ilmu Komputer'];
+
+        return view('peserta.edit', compact('participant', 'prodis'));
     }
 
     public function update(ParticipantRequest $request, string $id): RedirectResponse
     {
-        $participant = $this->findParticipant($id);
-        $participant->update($request->validated()); // tidak ada password di sini
+        $participant = User::findOrFail($id);
+        abort_if($participant->isSuperadmin() && !auth()->user()?->isSuperadmin(), 403, 'Akun superadmin tidak dapat diubah oleh admin.');
+
+        $participant->update($request->validated());
 
         return redirect()->route('participants.index')
             ->with('success', "Data {$participant->name} berhasil diperbarui.");
@@ -70,16 +78,18 @@ class ParticipantController extends Controller
 
     public function destroy(string $id): RedirectResponse
     {
-        $participant = $this->findParticipant($id);
-        $participant->delete(); // pendaftarannya ikut terhapus (cascadeOnDelete)
+        $participant = User::findOrFail($id);
+        $actor = auth()->user();
+
+        // Cegah penghapusan admin lain atau diri sendiri
+        if (!$participant->canBeDeletedBy($actor)) {
+            return redirect()->route('participants.index')
+                ->with('error', 'Akun ini tidak dapat dihapus.');
+        }
+
+        $participant->delete();
 
         return redirect()->route('participants.index')
-            ->with('success', "Peserta {$participant->name} berhasil dihapus.");
-    }
-
-    // Hanya mencari di antara mahasiswa, jadi akun admin tidak bisa diubah/dihapus dari sini
-    private function findParticipant(string $id): User
-    {
-        return User::mahasiswa()->findOrFail($id);
+            ->with('success', "Akun {$participant->name} berhasil dihapus.");
     }
 }

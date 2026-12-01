@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('attendances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('registration_id')->unique()->constrained('registrations')->cascadeOnDelete();
-            $table->enum('status', ['hadir', 'izin', 'alpa']);
+            $table->enum('status', ['hadir', 'alpa']);
             $table->dateTime('waktu_dicatat')->nullable();
             $table->string('catatan')->nullable();
         });

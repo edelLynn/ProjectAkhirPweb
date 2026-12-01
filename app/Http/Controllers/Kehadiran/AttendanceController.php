@@ -30,16 +30,24 @@ class AttendanceController extends Controller
 
     public function simpan(
         SimpanKehadiranRequest $request,
-        Registration $registration,
     ) {
+        $registrationId = $request->input('save_row');
+
+        $status = $request->input("status.$registrationId");
+        $catatan = $request->input("catatan.$registrationId");
+
         Attendance::updateOrCreate(
-            ["registration_id" => $registration->id],
+            ["registration_id" => $registrationId],
             [
-                "status" => $request->status,
-                "catatan" => $request->catatan,
+                "status" => $status,
+                "catatan" => $catatan,
                 "waktu_dicatat" => now(),
             ],
         );
-        return back()->with("sukses", "Kehadiran berhasil disimpan.");
+        
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Kehadiran berhasil disimpan.']);
+        }
+        return back()->with("success", "Kehadiran berhasil disimpan.");
     }
 }
