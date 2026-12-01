@@ -1,35 +1,44 @@
 @extends('layout.app')
 
-@section('content')
-    <h1 class="text-2xl font-bold mb-4">Kehadiran Kegiatan</h1>
+@section('title', 'Kehadiran Kegiatan')
 
-    <div class="bg-white rounded shadow overflow-hidden">
-        <table class="w-full text-left">
-            <thead class="bg-gray-50 text-sm">
-                <tr>
-                    <th class="p-3">Kegiatan</th>
-                    <th class="p-3">Tanggal</th>
-                    <th class="p-3">Pendaftar</th>
-                    <th class="p-3"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($events as $event)
-                    <tr class="border-t">
-                        <td class="p-3">{{ $event->judul }}</td>
-                        <td class="p-3">{{ $event->tanggal->format('d M Y') }}</td>
-                        <td class="p-3">{{ $event->registrations_count }}</td>
-                        <td class="p-3">
-                            <a href="{{ route('kehadiran.peserta', $event) }}"
-                               class="text-blue-600 hover:underline">Catat kehadiran</a>
-                        </td>
-                    </tr>
-                @empty
+@section('content')
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Kehadiran Kegiatan</h1>
+            <p class="page-sub">Pilih kegiatan untuk mencatat kehadiran peserta.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table table-ev align-middle mb-0">
+                <thead>
                     <tr>
-                        <td colspan="4" class="p-3 text-center text-gray-500">Belum ada kegiatan.</td>
+                        <th>Kegiatan</th>
+                        <th>Tanggal</th>
+                        <th>Pendaftar</th>
+                        <th></th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($events as $event)
+                        <tr>
+                            <td>{{ $event->judul }}</td>
+                            <td>{{ $event->tanggal->format('d M Y') }}</td>
+                            <td><span class="badge-soft">{{ $event->registrations_count }}</span></td>
+                            <td>
+                                <a href="{{ route('kehadiran.peserta', $event) }}"
+                                   class="btn btn-sm btn-primary">Catat kehadiran</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Belum ada kegiatan.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 @endsection

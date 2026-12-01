@@ -10,9 +10,11 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('participants.index') }}" class="btn btn-light">Kembali</a>
-            <a href="{{ route('participants.edit', $participant->id) }}" class="btn btn-primary">
-                <i class="bi bi-pencil" aria-hidden="true"></i> Ubah
-            </a>
+            @if (!$participant->isSuperadmin() || auth()->user()?->isSuperadmin())
+                <a href="{{ route('participants.edit', $participant->id) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Ubah
+                </a>
+            @endif
         </div>
     </div>
 

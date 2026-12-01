@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Event;
-use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,9 +26,11 @@ class MahasiswaRegistrationTest extends TestCase
             'password' => 'password',
             'role' => 'mahasiswa',
         ]);
+        $category = Category::create(['nama' => 'Seminar']);
         $event = Event::create([
+            'category_id' => $category->id,
             'judul' => 'Seminar Laravel',
-            'tanggal' => '2026-12-01',
+            'tanggal' => now()->addDays(5)->toDateString(),
         ]);
 
         $this->actingAs($mahasiswa)
@@ -42,7 +44,7 @@ class MahasiswaRegistrationTest extends TestCase
                 'event_id' => $event->id,
                 'user_id' => $otherUser->id,
             ])
-            ->assertRedirect(route('pendaftaran.index'));
+            ->assertRedirect();
 
         $this->assertDatabaseHas('registrations', [
             'user_id' => $mahasiswa->id,

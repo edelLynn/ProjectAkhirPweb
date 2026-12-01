@@ -60,7 +60,7 @@
                     <input type="date"
                            name="tanggal"
                            class="form-control"
-                           value="{{ old('tanggal', $event->tanggal) }}"
+                           value="{{ old('tanggal', $event->tanggal?->format('Y-m-d')) }}"
                            required>
                 </div>
 
@@ -69,7 +69,7 @@
                     <input type="time"
                            name="waktu_mulai"
                            class="form-control"
-                           value="{{ old('waktu_mulai', $event->waktu_mulai) }}">
+                           value="{{ old('waktu_mulai', $event->waktu_mulai ? substr($event->waktu_mulai, 0, 5) : '') }}">
                 </div>
 
                 <div class="mb-3">

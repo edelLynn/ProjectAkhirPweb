@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('nim')->unique()->nullable();
             $table->string('no_hp')->nullable();
             $table->string('prodi')->nullable();
-            $table->rememberToken();
         });
     }
 

@@ -47,7 +47,6 @@ class RegistrationController extends Controller
             'user_id' => $user->id,
             'event_id' => $event->id,
             'tanggal_daftar' => now(),
-            'status' => 'terdaftar',
         ]);
 
         return back()->with('success', 'Berhasil mendaftar kegiatan.');

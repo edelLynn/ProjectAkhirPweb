@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-//baru
 class StudentEventController extends Controller
 {
     //baru
@@ -17,13 +16,34 @@ class StudentEventController extends Controller
     {
         $user = $request->user();
 
+        // Semua event mendatang + event yang sudah diikuti (history)
+        $allEvents = Event::with('category')
+            ->orderBy('tanggal')
+            ->orderBy('waktu_mulai')
+            ->get();
+
+        // Daftar registrasi user beserta data kehadiran (diindeks berdasarkan event_id)
+        $userRegistrations = $user->registrations()
+            ->with('attendance')
+            ->get()
+            ->keyBy('event_id');
+        $registeredEventIds = $userRegistrations->keys()->toArray();
+
+        // Event yang akan datang (belum lewat tanggal)
+        $upcomingEvents = $allEvents->filter(fn ($e) => $e->tanggal->gte(today()));
+
+        // Event yang sudah diikuti (sudah lewat tanggal DAN user terdaftar)
+        $attendedEvents = $allEvents->filter(fn ($e) => $e->tanggal->lt(today()) && in_array($e->id, $registeredEventIds));
+
+        // Event yang belum pernah didaftarkan (mendatang)
+        $availableEvents = $upcomingEvents->filter(fn ($e) => !in_array($e->id, $registeredEventIds));
+
         return view('mahasiswa.kegiatan.index', [
-            'events' => Event::with('category')
-                ->whereDate('tanggal', '>=', today())
-                ->orderBy('tanggal')
-                ->orderBy('waktu_mulai')
-                ->get(),
-            'registrations' => $user->registrations()->pluck('status', 'event_id'),
+            'upcomingEvents' => $upcomingEvents,
+            'attendedEvents' => $attendedEvents,
+            'availableEvents' => $availableEvents,
+            'registeredEventIds' => $registeredEventIds,
+            'userRegistrations' => $userRegistrations,
         ]);
     }
 
@@ -32,7 +52,6 @@ class StudentEventController extends Controller
     {
         $user = $request->user();
 
-        //baru
         if ($event->tanggal->isBefore(today())) {
             return back()->with('error', 'Kegiatan yang sudah lewat tidak dapat didaftarkan.');
         }
@@ -45,7 +64,6 @@ class StudentEventController extends Controller
             'user_id' => $user->id,
             'event_id' => $event->id,
             'tanggal_daftar' => now(),
-            'status' => 'terdaftar',
         ]);
 
         return back()->with('success', 'Berhasil mendaftar kegiatan.');
@@ -56,7 +74,6 @@ class StudentEventController extends Controller
     {
         Registration::where('user_id', $request->user()->id)
             ->where('event_id', $event->id)
-            ->where('status', 'terdaftar')
             ->delete();
 
         return back()->with('success', 'Pendaftaran berhasil dibatalkan.');
