@@ -48,5 +48,4 @@
         </div>
     </div>
 
-    <p class="text-center text-muted small mt-3">Akun mahasiswa dibuat oleh admin / panitia.</p>
 @endsection
