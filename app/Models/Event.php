@@ -14,7 +14,9 @@ class Event extends Model
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date'];
+        return [
+            'tanggal' => 'date',
+        ];
     }
 
     public function category(): BelongsTo

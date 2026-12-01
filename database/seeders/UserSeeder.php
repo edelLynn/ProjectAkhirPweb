@@ -9,6 +9,18 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1 akun superadmin (bisa membuat admin & mahasiswa; tidak bisa diubah/dihapus admin biasa)
+        User::updateOrCreate(
+            ['email' => 'superadmin@eventra.test'],
+            [
+                'name'     => 'Superadmin Eventra',
+                'password' => 'password',
+                'role'     => 'admin',
+                'nim'      => '232400010001',
+                'prodi'    => 'Informatika',
+            ]
+        );
+
         // 1 akun admin
         User::updateOrCreate(
             ['email' => 'admin@eventra.test'],

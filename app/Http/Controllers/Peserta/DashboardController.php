@@ -25,7 +25,7 @@ class DashboardController extends Controller
 
         return view('peserta.dashboard-mahasiswa', [
             'registrations' => $user->registrations()
-                ->with('event')
+                ->with(['event', 'attendance'])
                 ->latest('tanggal_daftar')
                 ->get(),
         ]);

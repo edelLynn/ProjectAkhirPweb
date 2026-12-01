@@ -20,7 +20,7 @@ class AuthController extends Controller
         // Hanya email & password yang dicocokkan ke database
         $credentials = $request->only('email', 'password');
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'Email atau password salah.'])
                 ->onlyInput('email');

@@ -17,11 +17,11 @@ class CategoryEventSeeder extends Seeder
 
         Event::updateOrCreate(
             ['judul' => 'Seminar Teknologi'],
-            ['category_id' => $seminar->id, 'deskripsi' => 'Seminar teknologi untuk mahasiswa.', 'tanggal' => '2026-12-01', 'waktu_mulai' => '09:00', 'lokasi' => 'Aula Kampus']
+            ['category_id' => $seminar->id, 'deskripsi' => 'Seminar teknologi untuk mahasiswa.', 'tanggal' => '2026-12-01', 'waktu_mulai' => '09:00:00', 'lokasi' => 'Aula Kampus']
         );
         Event::updateOrCreate(
             ['judul' => 'Pelatihan Laravel'],
-            ['category_id' => $pelatihan->id, 'deskripsi' => 'Pelatihan dasar Laravel.', 'tanggal' => '2026-12-10', 'waktu_mulai' => '08:00', 'lokasi' => 'Lab Komputer']
+            ['category_id' => $pelatihan->id, 'deskripsi' => 'Pelatihan dasar Laravel.', 'tanggal' => '2026-12-10', 'waktu_mulai' => '08:00:00', 'lokasi' => 'Lab Komputer']
         );
     }
 }

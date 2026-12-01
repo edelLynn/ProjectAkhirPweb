@@ -15,7 +15,7 @@
             <div class="panel stat">
                 <span class="stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
                 <div>
-                    <div class="stat-label">Peserta</div>
+                    <div class="stat-label">Mahasiswa</div>
                     <div class="stat-value">{{ $totalPeserta }}</div>
                 </div>
             </div>
@@ -41,7 +41,7 @@
     </div>
 
     <div class="panel">
-        <h2 class="panel-head">Peserta terbaru</h2>
+        <h2 class="panel-head">Mahasiswa terbaru</h2>
         <div class="table-responsive">
             <table class="table table-ev">
                 <thead>
@@ -62,13 +62,13 @@
                             <td>{{ $p->prodi ?? '-' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada peserta.</td></tr>
+                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada mahasiswa.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         <div class="panel-foot">
-            <a href="{{ route('participants.index') }}">Lihat semua peserta</a>
+            <a href="{{ route('participants.index') }}">Lihat semua pengguna</a>
         </div>
     </div>
 @endsection

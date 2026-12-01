@@ -2,31 +2,29 @@
 
 namespace Database\Seeders;
 
+use App\Models\Event;
+use App\Models\Registration;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RegistrationSeeder extends Seeder
 {
     public function run(): void
     {
-        $userId = DB::table('users')->value('id');
-        $eventId = DB::table('events')->value('id');
+        $mahasiswa = User::mahasiswa()->orderBy('id')->take(6)->get();
+        $events = Event::orderBy('id')->get();
 
-        if (! $userId || ! $eventId) {
+        if ($mahasiswa->isEmpty() || $events->isEmpty()) {
             return;
         }
 
-        $exists = DB::table('registrations')
-            ->where('user_id', $userId)
-            ->where('event_id', $eventId)
-            ->exists();
-
-        if (! $exists) {
-            DB::table('registrations')->insert([
-                'user_id' => $userId,
-                'event_id' => $eventId,
-                'tanggal_daftar' => now(),
-            ]);
+        foreach ($events as $event) {
+            foreach ($mahasiswa as $mhs) {
+                Registration::firstOrCreate(
+                    ['user_id' => $mhs->id, 'event_id' => $event->id],
+                    ['tanggal_daftar' => now()]
+                );
+            }
         }
     }
 }

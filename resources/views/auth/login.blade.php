@@ -43,12 +43,7 @@
                     @enderror
                 </div>
 
-                <div class="form-check mb-4">
-                    <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
-                    <label class="form-check-label" for="remember">Ingat saya</label>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100">Masuk</button>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Masuk</button>
             </form>
         </div>
     </div>

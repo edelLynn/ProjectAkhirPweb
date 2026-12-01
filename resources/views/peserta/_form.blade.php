@@ -1,5 +1,5 @@
 {{-- Form dipakai bersama oleh create & edit.
-     Variabel: $action (URL), $participant (User atau null) --}}
+     Variabel: $action (URL), $participant (User atau null), $prodis (array) --}}
 @php $isEdit = $participant !== null; @endphp
 
 <form method="POST" action="{{ $action }}" novalidate>
@@ -22,18 +22,24 @@
         </div>
 
         <div class="col-md-6">
-            <label for="nim" class="form-label">NIM <span class="text-danger" aria-hidden="true">*</span></label>
+            <label for="nim" class="form-label">NIM</label>
             <input type="text" id="nim" name="nim" value="{{ old('nim', $participant?->nim) }}"
                    class="form-control digits-only @error('nim') is-invalid @enderror"
-                   inputmode="numeric" maxlength="12" aria-describedby="nim-hint" required>
-            <div id="nim-hint" class="form-text">12 digit angka.</div>
+                   inputmode="numeric" maxlength="12" aria-describedby="nim-hint">
+            <div id="nim-hint" class="form-text">12 digit angka (opsional untuk akun admin).</div>
             @error('nim') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
         </div>
 
         <div class="col-md-6">
             <label for="prodi" class="form-label">Program studi</label>
-            <input type="text" id="prodi" name="prodi" value="{{ old('prodi', $participant?->prodi) }}"
-                   class="form-control @error('prodi') is-invalid @enderror" maxlength="100">
+            <select id="prodi" name="prodi" class="form-select @error('prodi') is-invalid @enderror">
+                <option value="">-- Pilih Prodi --</option>
+                @foreach ($prodis as $prodi)
+                    <option value="{{ $prodi }}" {{ (old('prodi', $participant?->prodi) === $prodi) ? 'selected' : '' }}>
+                        {{ $prodi }}
+                    </option>
+                @endforeach
+            </select>
             @error('prodi') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
         </div>
 
@@ -43,6 +49,17 @@
                    class="form-control digits-only @error('no_hp') is-invalid @enderror"
                    inputmode="numeric" maxlength="15">
             @error('no_hp') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="col-md-6">
+            <label for="role" class="form-label">Role <span class="text-danger" aria-hidden="true">*</span></label>
+            <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                <option value="mahasiswa" {{ (old('role', $participant?->role) === 'mahasiswa') ? 'selected' : '' }}>Mahasiswa</option>
+                @if (auth()->user()?->isSuperadmin())
+                    <option value="admin" {{ (old('role', $participant?->role) === 'admin') ? 'selected' : '' }}>Admin</option>
+                @endif
+            </select>
+            @error('role') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
         </div>
     </div>
 
@@ -62,7 +79,7 @@
                     </button>
                 </div>
                 <div id="password-hint" class="form-text">
-                    Minimal 8 karakter. Setelah akun dibuat, hanya mahasiswa yang dapat mengubahnya.
+                    Minimal 8 karakter. Setelah akun dibuat, hanya pemilik akun yang dapat mengubahnya.
                 </div>
                 @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
             </div>
@@ -76,7 +93,7 @@
     @endunless
 
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan perubahan' : 'Simpan peserta' }}</button>
+        <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan perubahan' : 'Simpan akun' }}</button>
         <a href="{{ route('participants.index') }}" class="btn btn-light">Batal</a>
     </div>
 </form>

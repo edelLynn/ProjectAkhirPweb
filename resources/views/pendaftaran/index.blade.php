@@ -17,7 +17,7 @@
                 @csrf
                 <div class="col-md-9">
                     <label for="event_id" class="form-label">Kegiatan</label>
-                    <select name="event_id" id="event_id" class="form-select" required>
+                    <select name="event_id" id="event_id" class="form-select @error('event_id') is-invalid @enderror" required>
                         <option value="">-- Pilih kegiatan --</option>
                         @foreach ($events as $event)
                             <option value="{{ $event->id }}" @selected(old('event_id') == $event->id)>
@@ -25,6 +25,9 @@
                             </option>
                         @endforeach
                     </select>
+                    @error('event_id')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
                 </div>
                 <div class="col-md-3 d-grid">
                     <button type="submit" class="btn btn-primary">Daftar</button>
@@ -42,7 +45,7 @@
                         <th>Kegiatan</th>
                         <th>Tanggal</th>
                         <th>Lokasi</th>
-                        <th>Status</th>
+                        <th>Tanggal Daftar</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,10 +54,8 @@
                             <td class="fw-semibold">{{ $registration->event->judul }}</td>
                             <td>{{ $registration->event->tanggal->translatedFormat('d M Y') }}</td>
                             <td>{{ $registration->event->lokasi ?: '-' }}</td>
-                            <td>
-                                <span class="badge {{ $registration->status === 'dikonfirmasi' ? 'bg-success' : ($registration->status === 'dibatalkan' ? 'bg-danger' : 'bg-warning text-dark') }}">
-                                    {{ ucfirst($registration->status) }}
-                                </span>
+                            <td class="text-nowrap">
+                                {{ $registration->tanggal_daftar?->translatedFormat('d M Y H:i') ?? '-' }}
                             </td>
                         </tr>
                     @empty

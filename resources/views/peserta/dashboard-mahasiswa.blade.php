@@ -37,18 +37,31 @@
                                 <th scope="col">Kegiatan</th>
                                 <th scope="col">Tanggal</th>
                                 <th scope="col">Lokasi</th>
+                                <th scope="col">Status Kehadiran</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($registrations as $r)
+                                @php
+                                    $attendance = $r->attendance;
+                                @endphp
                                 <tr>
                                     <td class="fw-semibold">{{ $r->event->judul }}</td>
                                     <td class="text-nowrap">{{ $r->event->tanggal->translatedFormat('d M Y') }}</td>
                                     <td>{{ $r->event->lokasi ?? '-' }}</td>
+                                    <td>
+                                        @if ($attendance)
+                                            <span class="badge {{ $attendance->status === 'hadir' ? 'bg-success' : 'bg-danger' }}">
+                                                {{ ucfirst($attendance->status) }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-warning text-dark">Belum dicatat</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted py-4">
+                                    <td colspan="4" class="text-center text-muted py-4">
                                         Kamu belum mengikuti kegiatan apa pun.
                                     </td>
                                 </tr>

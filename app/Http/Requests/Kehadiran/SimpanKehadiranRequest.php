@@ -22,18 +22,20 @@ class SimpanKehadiranRequest extends FormRequest
      */
     public function rules(): array
     {
+        $registrationId = $this->input('save_row');
+
         return [
-            'status' => ['required', 'in:hadir,izin,alpa'],
-            'catatan' => ['nullable', 'string', 'max:255'],
+            "status.$registrationId" => ['required', 'in:hadir,alpa'],
+            "catatan.$registrationId" => ['nullable', 'string', 'max:255'],
         ];
     }
 
-        public function messages(): array
+    public function messages(): array
     {
         return [
-            'status.required' => 'Status kehadiran wajib dipilih.',
-            'status.in' => 'Status kehadiran tidak valid.',
-            'catatan.max' => 'Catatan maksimal 255 karakter.',
+            'status.*.required' => 'Status kehadiran wajib dipilih.',
+            'status.*.in' => 'Status kehadiran tidak valid.',
+            'catatan.*.max' => 'Catatan maksimal 255 karakter.',
         ];
     }
 }
